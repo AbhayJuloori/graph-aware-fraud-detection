@@ -61,7 +61,7 @@
     <span class="eyebrow reveal"><span class="dot"></span>Case study · fraud ML · graph features · MLOps</span>
     <h1 class="reveal d1">The <span class="strike">graph</span> idea failed. <span class="accent">The pipeline caught it.</span></h1>
     <p class="lede reveal d2 for-plain">I built a fraud detector for 6.4 million mobile money transfers and tested a popular idea: that linking accounts into a network exposes fraud. A strict before and after test showed the network added nothing, so the simpler model shipped. Then I built the monitoring that says when it is time to retrain.</p>
-    <p class="lede reveal d2 for-tech">PaySim, a 25% label independent cohort, whole step chronological split. Logistic regression vs XGBoost vs XGBoost + 11 leakage safe NetworkX features. Graph lift was +0.0004 test PR-AUC against a 0.01 validation gate, so the transaction only model is the MLflow champion behind a FastAPI scorer with TreeSHAP reason codes, watched by Evidently and KS drift checks.</p>
+    <p class="lede reveal d2 for-tech">PaySim, a 25% label independent cohort, whole step chronological split. Logistic regression vs XGBoost vs XGBoost + 11 leakage safe NetworkX features. Graph lift was +0.0004 test average precision (AP) against a 0.01 validation gate, so the transaction only model is the MLflow champion behind a FastAPI scorer with TreeSHAP reason codes, watched by Evidently and KS drift checks.</p>
     <div class="hero-cta reveal d3">
       <a class="btn primary" href="#findings">Open the case files</a>
       <a class="btn" href="#graph">How the graph works</a>
@@ -71,9 +71,9 @@
 </section>
 <div class="wrap">
     <div class="stats reveal">
-      <div class="stat"><div class="num" data-count="0.978" data-decimals="3">0</div><div class="lbl">test PR-AUC, transaction features only</div></div>
+      <div class="stat"><div class="num" data-count="0.978" data-decimals="3">0</div><div class="lbl">test average precision (AP), transaction features only</div></div>
       <div class="stat"><div class="num good" data-count="100" data-suffix="%">0%</div><div class="lbl">of test fraud caught at a 1% false alarm budget</div></div>
-      <div class="stat"><div class="num warn"><span>+</span><span data-count="0.0004" data-decimals="4">0</span></div><div class="lbl">PR-AUC added by graph features, against a +0.01 gate</div></div>
+      <div class="stat"><div class="num warn"><span>+</span><span data-count="0.0004" data-decimals="4">0</span></div><div class="lbl">AP added by graph features, against a +0.01 gate</div></div>
       <div class="stat"><div class="num" data-count="99.85" data-decimals="2" data-suffix="%">0%</div><div class="lbl">of senders appear exactly once, so there is no network to mine</div></div>
     </div>
 </div>
@@ -84,7 +84,7 @@
     <div class="kicker reveal">01 / The business problem</div>
     <h2 class="reveal">Fraud is 1 in 775 transfers. A model that always says "fine" is 99.9% accurate and useless.</h2>
     <p class="intro reveal for-plain">Payment companies score every transfer in real time. Each alert costs an investigator's time, and every missed fraud costs real money. So the question is never "how accurate is the model". It is "how much fraud do we catch for the alerts we can afford to review", and "will it still work next month".</p>
-    <p class="intro reveal for-tech">Positives are 0.13% of rows, so accuracy and ROC-AUC flatter any model. Candidates are ranked on PR-AUC and judged at an operating point: the threshold that keeps validation false positives at or below 1%, then applied unchanged to a later test window. A graph model must beat the transaction model by 0.01 validation PR-AUC to justify its serving cost.</p>
+    <p class="intro reveal for-tech">Positives are 0.13% of rows, so accuracy and ROC-AUC flatter any model. Candidates are ranked on AP and judged at an operating point: the threshold that keeps validation false positives at or below 1%, then applied unchanged to a later test window. A graph model must beat the transaction model by 0.01 validation AP to justify its serving cost.</p>
 
     <div class="grid-3">
       <div class="card reveal"><div class="big">6.36M</div><h3>transfers in 31 days</h3><p>PaySim, a public simulator calibrated on a real African mobile money operator's logs. 743 hourly steps.</p></div>
@@ -98,9 +98,9 @@
       <li>Can each alert explain itself, and how do we know when the model goes stale?</li>
     </ol>
     <div class="math reveal for-tech">
-      rank&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PR-AUC on validation (steps 282 to 355)<br>
+      rank&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AP on validation (steps 282 to 355)<br>
       operate&nbsp;&nbsp;&nbsp;&nbsp;τ = smallest score with FPR<sub>validation</sub>(τ) ≤ 1%, reused on test (steps &gt; 355)<br>
-      promote&nbsp;&nbsp;&nbsp;&nbsp;graph model only if PR-AUC<sub>val</sub>(graph) − PR-AUC<sub>val</sub>(transaction) ≥ 0.01<br>
+      promote&nbsp;&nbsp;&nbsp;&nbsp;graph model only if AP<sub>val</sub>(graph) − AP<sub>val</sub>(transaction) ≥ 0.01<br>
       alert&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KS(amount) or KS(score) ≥ 0.10 with p &lt; 0.01, reference = validation window
     </div>
   </div>
@@ -155,9 +155,9 @@
       <div class="copy reveal">
         <span class="tag">CASE 01 <span class="stamp ">Confirmed</span></span>
         <h3>Transaction features alone rank fraud almost perfectly.</h3>
-        <div class="metric" style="color:var(--good)"><span id="f1Auc">0.978</span><small>test PR-AUC</small></div>
+        <div class="metric" style="color:var(--good)"><span id="f1Auc">0.978</span><small>test AP</small></div>
         <p class="for-plain">The tree model (XGBoost) puts nearly every fraud above nearly every normal transfer. The simple straight line model (logistic regression) cannot: it misses the "if transfer AND account emptied" combinations that trees learn easily.</p>
-        <p class="for-tech">Test PR-AUC: logistic 0.225, XGBoost transaction only 0.9785, XGBoost + graph 0.9789. Class weighted losses (<code>scale_pos_weight</code> ≈ 1,176). The curves overlap almost entirely, which is the first hint that graph features add nothing.</p>
+        <p class="for-tech">Test AP: logistic 0.225, XGBoost transaction only 0.9785, XGBoost + graph 0.9789. Class weighted losses (<code>scale_pos_weight</code> ≈ 1,176). The curves overlap almost entirely, which is the first hint that graph features add nothing.</p>
       </div>
       <div class="chart-card reveal d1">
         <div class="chart-title">Precision vs recall on the held-out test window</div>
@@ -201,10 +201,10 @@
         <h3>Graph features never earned their keep.</h3>
         <div class="metric" style="color:var(--orange)">+0.0004<small>graph lift</small></div>
         <p class="for-plain">I tested the network idea on three separate slices of data. The result flipped between a tiny gain and a tiny loss each time. That is noise, not a signal. A network service is expensive to run in production, so the rule was set high: it must clearly win, or the simpler model ships.</p>
-        <p class="for-tech">Graph lift (graph minus transaction XGBoost PR-AUC) by cohort. E3 showed +0.0012 on validation and −0.0038 on test, which is why the absolute 0.01 validation gate exists. E4 is a disjoint row cohort and is the published confirmation. Sign flips with fewer than 210 validation positives mean no demonstrated lift.</p>
+        <p class="for-tech">Graph lift (graph minus transaction XGBoost AP) by cohort. E3 showed +0.0012 on validation and −0.0038 on test, which is why the absolute 0.01 validation gate exists. E4 is a disjoint row cohort and is the published confirmation. Sign flips with fewer than 210 validation positives mean no demonstrated lift.</p>
       </div>
       <div class="chart-card reveal d1">
-        <div class="chart-title">Graph PR-AUC lift per cohort</div>
+        <div class="chart-title">Graph AP lift per cohort</div>
         <div class="chart-sub">Bars above zero mean the graph model was better. The dashed line is the promotion gate.</div>
         <div class="legend"><span><i style="background:var(--blue)"></i>Validation</span><span><i style="background:var(--orange)"></i>Test</span></div>
         <div class="chart" id="chartLift"></div>
@@ -280,7 +280,7 @@
         <span class="tag">POST MORTEM <span class="stamp alarm">Guardrail added</span></span>
         <h3>Two traps I would have walked into without the guardrails.</h3>
         <p class="for-plain"><b>1. The lucky win.</b> On my first big slice of data, the network model beat the simple one on the practice exam (validation). Under the old "highest score wins" rule, it was promoted. Then it lost on the real exam (test). A tiny win on a few hundred fraud cases is luck. I added a minimum winning margin and reran on fresh rows, keeping the failed attempt in the record.</p>
-        <p class="for-tech"><b>1. Selection noise.</b> E3 registered the graph model on a +0.0012 validation edge, then lost 0.0038 on test. With 168 validation positives, PR-AUC differences of 10⁻³ are inside sampling noise. The fix: a prespecified absolute 0.01 gate, then a disjoint E4 cohort for confirmation. E3 stays in the experiment log as exploratory.</p>
+        <p class="for-tech"><b>1. Selection noise.</b> E3 registered the graph model on a +0.0012 validation edge, then lost 0.0038 on test. With 168 validation positives, AP differences of 10⁻³ are inside sampling noise. The fix: a prespecified absolute 0.01 gate, then a disjoint E4 cohort for confirmation. E3 stays in the experiment log as exploratory.</p>
         <p class="for-plain"><b>2. The jumpy alarm.</b> Checked over the whole month, the natural data is healthy. Checked one day at a time, the same alarm fires on 5 of 17 days. Two of those days have almost no transfers, so a handful of fraud rows swing the numbers. A real monitor needs a minimum volume and a threshold tuned to its window size, or investigators learn to ignore it.</p>
         <p class="for-tech"><b>2. Window sensitivity.</b> Daily KS (5,000 row samples) crosses 0.10 on days 3, 4, 11, 16 and 17 of the natural replay. Days 16 and 17 hold 492 and 17 rows where PaySim's tail is mostly fraud (score KS 0.999). Production alerting needs minimum volume guards, calibrated per window thresholds, and seasonality aware references.</p>
       </div>
@@ -318,14 +318,14 @@
       <div class="card reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><h3>Split by time, not at random</h3><p class="for-plain">The model learns from the first 60% of the month, is tuned on the next 20%, and is graded on the final 20%, the way it would be used.</p><p class="for-tech">Whole steps go to one window (train ≤ 281, validation 282 to 355, test &gt; 355), so no hour is split across windows.</p></div>
       <div class="card reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div><h3>Fresh rows to confirm</h3><p class="for-plain">The final result was rerun on a completely separate set of transfers, so the decision is not tuned to one lucky sample.</p><p class="for-tech">Seeded uniform draws; window [0.25, 0.50) is disjoint from E3's [0, 0.25). Sampling is independent of labels.</p></div>
       <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><h3>Failures kept on record</h3><p class="for-plain">The attempt where the network model got lucky is documented, not deleted. So is the rule change it caused.</p><p class="for-tech">The experiment log keeps E1 to E4 and M1/M2. The 0.01 gate was adopted after E3 and is disclosed as such; E4 is the only confirmatory run.</p></div>
-      <div class="card reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg></div><h3>Bit for bit reproducible</h3><p class="for-plain">Rerunning the training from scratch gives the same numbers to six decimal places.</p><p class="for-tech">Fixed seeds through sampling, XGBoost, and SHAP sampling; a rerun reproduced every PR-AUC in <code>results.json</code> exactly.</p></div>
+      <div class="card reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg></div><h3>Bit for bit reproducible</h3><p class="for-plain">Rerunning the training from scratch gives the same numbers to six decimal places.</p><p class="for-tech">Fixed seeds through sampling, XGBoost, and SHAP sampling; a rerun reproduced every AP in <code>results.json</code> exactly.</p></div>
       <div class="card reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg></div><h3>Tested on every change</h3><p class="for-plain">Automated tests check the time rules, the alarm, and the retrain queue on every commit.</p><p class="for-tech">pytest + ruff in GitHub Actions on synthetic fixtures: same step isolation, label masking, unsorted input alignment, disjoint sampling, alert queueing.</p></div>
     </div>
 
     <div class="limits reveal">
       <h3 style="font-size:20px;margin-bottom:12px">Honest limits</h3>
       <ul>
-        <li><b>PaySim is synthetic and easy.</b> Its fraud agent drains accounts in a way real fraudsters rarely make so obvious. A 0.98 PR-AUC here says nothing about live fraud rates.</li>
+        <li><b>PaySim is synthetic and easy.</b> Its fraud agent drains accounts in a way real fraudsters rarely make so obvious. A 0.98 AP here says nothing about live fraud rates.</li>
         <li><b>The graph verdict is about this data.</b> Real payment networks have repeat customers, shared devices and mule accounts, where graph features often do help. The project shows how to test that claim, not that graphs never work.</li>
         <li><b>The threshold slider reads the test window.</b> It illustrates the tradeoff; a real policy would set it on validation with actual review and loss costs.</li>
         <li><b>NetworkX is a demo engine.</b> Production would use a streaming feature store and a graph service with freshness guarantees. See <a href="https://github.com/AbhayJuloori/graph-aware-fraud-detection/blob/main/docs/production-notes.md">production notes</a>.</li>

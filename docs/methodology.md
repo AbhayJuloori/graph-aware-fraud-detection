@@ -33,13 +33,13 @@ Unit tests cover same-step isolation, label masking, unsorted input alignment, a
 | XGBoost | transaction | 180 trees, depth 5, lr 0.08, `scale_pos_weight` = neg/pos (≈1,176) |
 | XGBoost | transaction + graph | same hyperparameters |
 
-- **Ranking metric:** PR-AUC (average precision). With 0.13% positives, ROC-AUC and accuracy are uninformative.
+- **Ranking metric:** average precision (AP). With 0.13% positives, ROC-AUC and accuracy are uninformative.
 - **Operating point:** the smallest score with validation FPR ≤ 1%, reused unchanged on test.
-- **Promotion gate:** the graph model is champion only if its validation PR-AUC beats the transaction XGBoost by ≥ 0.01 absolute. This gate was adopted after E3 (see the experiment log), so E4 on disjoint rows is the confirmatory run.
+- **Promotion gate:** the graph model is champion only if its validation AP beats the transaction XGBoost by ≥ 0.01 absolute. This gate was adopted after E3 (see the experiment log), so E4 on disjoint rows is the confirmatory run.
 
 ## 4. Results (E4, held-out test)
 
-| Model | Val PR-AUC | Test PR-AUC | Test recall @ val 1% FPR | Test precision |
+| Model | Val AP | Test AP | Test recall @ val 1% FPR | Test precision |
 |---|---:|---:|---:|---:|
 | Logistic | 0.0659 | 0.2251 | 61.7% | |
 | XGBoost, transaction | 0.9367 | 0.9785 | 100% | 23.8% |
@@ -71,7 +71,7 @@ uv run fraud-lab monitor
 uv run fraud-lab report                                             # site/data + docs/figures
 ```
 
-Seeds are fixed through sampling, XGBoost and SHAP sampling; a from-scratch rerun reproduced every PR-AUC in `docs/results.json` to six decimals.
+Seeds are fixed through sampling, XGBoost and SHAP sampling; a from-scratch rerun reproduced every AP in `docs/results.json` to six decimals.
 
 ## 8. Limits
 

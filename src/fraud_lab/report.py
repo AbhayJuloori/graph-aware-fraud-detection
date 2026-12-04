@@ -165,7 +165,7 @@ def figures(summary: dict, out_dir: Path) -> list[Path]:
     for name, model in summary["models"].items():
         curve = model["pr_curve"]
         ax.plot([p["recall"] for p in curve], [p["precision"] for p in curve], color=colors[name],
-                lw=2, label=f"{labels[name]} (PR-AUC {model['test']['pr_auc']:.3f})")
+                lw=2, label=f"{labels[name]} (AP {model['test']['pr_auc']:.3f})")
     ax.set(xlabel="Recall (share of fraud caught)", ylabel="Precision (share of alerts that are fraud)",
            title="Held-out test window: precision vs recall", ylim=(0, 1.02))
     ax.legend(frameon=False, loc="lower left")
@@ -182,7 +182,7 @@ def figures(summary: dict, out_dir: Path) -> list[Path]:
             ha="right", color="#52514e", fontsize=9)
     ax.axhline(0, color="#0b0b0b", lw=0.8)
     ax.set_xticks(x, [f"{c['id']}\n{c['label']}" for c in cohorts], fontsize=8.5)
-    ax.set(ylabel="Graph PR-AUC lift", title="Graph features never clear the gate")
+    ax.set(ylabel="Graph average precision (AP) lift", title="Graph features never clear the gate")
     ax.legend(frameon=False)
     paths.append(out_dir / "graph_lift.png")
     fig.tight_layout(); fig.savefig(paths[-1], dpi=160); plt.close(fig)

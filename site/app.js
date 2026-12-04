@@ -386,7 +386,7 @@
         const pts = order.map((name) => at(D.models[name].pr_curve, r));
         dots.forEach((d, i) => d.attr("cx", x(r)).attr("cy", y(pts[i].precision)).attr("opacity", 1));
         showTip(ev, `<b>At ${pct(r, 0)} recall</b>` + order.slice().reverse().map((name, i) => row(MODEL_LABELS[name], pct(pts[order.length - 1 - i].precision, 1) + " precision")).join("") +
-          row("Test PR-AUC (txn / graph)", D.models.xgboost_baseline.test.pr_auc.toFixed(4) + " / " + D.models.xgboost_graph.test.pr_auc.toFixed(4)));
+          row("Test AP (txn / graph)", D.models.xgboost_baseline.test.pr_auc.toFixed(4) + " / " + D.models.xgboost_graph.test.pr_auc.toFixed(4)));
       })
       .on("mouseleave", () => { cross.attr("opacity", 0); dots.forEach((d) => d.attr("opacity", 0)); hideTip(); });
   }
@@ -674,9 +674,9 @@
     { id: "models", x: 470, y: 60, t: "3 candidates", s: "LogReg + 2 XGB",
       plain: "Three models are trained on identical data: a simple baseline, a strong tree model, and the same tree model with network features added.",
       tech: ["Class balanced logistic regression (scaled)", "XGBoost hist, 180 trees, depth 5, scale_pos_weight = neg/pos", "Thresholds from validation negatives at FPR ≤ 1%"], stack: ["scikit-learn", "XGBoost"] },
-    { id: "gate", x: 620, y: 60, t: "Promotion gate", s: "Δ PR-AUC ≥ 0.01",
+    { id: "gate", x: 620, y: 60, t: "Promotion gate", s: "Δ AP ≥ 0.01",
       plain: "The network model only wins if it clearly beats the simple one on the tuning data. Small wins are treated as luck.",
-      tech: ["champion = graph iff ΔPR-AUC_val ≥ 0.01, else transaction XGBoost", "Test window evaluated only after selection", "E4 result: Δval −0.0020 → transaction model"], stack: ["MLflow"] },
+      tech: ["champion = graph iff ΔAP_val ≥ 0.01, else transaction XGBoost", "Test window evaluated only after selection", "E4 result: Δval −0.0020 → transaction model"], stack: ["MLflow"] },
     { id: "registry", x: 770, y: 60, t: "Model registry", s: "MLflow · @champion",
       plain: "Every run is logged with its settings and scores. The chosen model gets a version number and a 'champion' label the API looks up.",
       tech: ["SQLite tracking store; runs per candidate", "Registered model graph-aware-fraud-detector, alias champion", "feature_mode tag + frozen graph snapshot artifact"], stack: ["MLflow"] },
