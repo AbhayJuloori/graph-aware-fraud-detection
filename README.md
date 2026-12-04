@@ -6,21 +6,23 @@ A PaySim fraud experiment with time-safe graph features, an MLflow registry, a F
 
 **[Interactive project page →](https://abhayjuloori.github.io/graph-aware-fraud-detection/)** · [Methodology](docs/methodology.md) · [Experiment log](docs/experiment-log.md)
 
-> **Finding:** Graph features gave no dependable gain. On the disjoint confirmation cohort, transaction-only XGBoost reached **0.9785 test PR-AUC** and graph XGBoost **0.9789** (+0.0004); an earlier cohort showed **−0.0038** graph lift. A 0.01 absolute validation-lift gate kept the simpler model as champion. These are sampled synthetic-data results, not live fraud estimates.
+> **Finding:** Graph features gave no dependable gain. On the disjoint confirmation cohort, transaction-only XGBoost reached **0.9785 test average precision (AP)** and graph XGBoost **0.9789** (+0.0004); an earlier cohort showed **−0.0038** graph lift. A 0.01 absolute validation-lift gate kept the simpler model as champion. These are sampled synthetic-data results, not live fraud estimates.
 
 ## Results
 
+Average precision (AP) is the step-wise area under the precision–recall curve, distinct from trapezoidal PR-AUC.
+
 The confirmation run used a **25% uniform, label-independent row cohort** of the original 6,362,620-row PaySim CSV (draw window `[0.25, 0.50)`, seed 42). Whole `step` values form train (≤281), validation (282–355), and later test (>355). Counts: train **955,801 / 812 fraud**, validation **323,099 / 208**, test **312,885 / 1,055**.
 
-| Candidate | Validation PR-AUC | Test PR-AUC | Test recall at validation 1% FPR threshold | Realized test FPR |
+| Candidate | Validation AP | Test AP | Test recall at validation 1% FPR threshold | Realized test FPR |
 |---|---:|---:|---:|---:|
 | Class-weighted logistic regression | 0.0660 | 0.2251 | 61.7% | 1.13% |
 | XGBoost, transaction only | **0.9367** | 0.9785 | **100.0%** | 1.08% |
 | XGBoost, transaction + graph | 0.9347 | **0.9789** | **100.0%** | 1.20% |
 
-Each decision threshold was chosen from validation negatives to target at most 1% false positives. The table reports what actually happened later. The graph model must beat the transaction-only model by 0.01 absolute validation PR-AUC to justify its added complexity. That gate was adopted after the first 25% cohort showed a tiny validation gain and a test loss; the disjoint second cohort is the published confirmation. Full precision is in [results.json](docs/results.json), and the [experiment log](docs/experiment-log.md) preserves both attempts.
+Each decision threshold was chosen from validation negatives to target at most 1% false positives. The table reports what actually happened later. The graph model must beat the transaction-only model by 0.01 absolute validation AP to justify its added complexity. That gate was adopted after the first 25% cohort showed a tiny validation gain and a test loss; the disjoint second cohort is the published confirmation. Full precision is in [results.json](docs/results.json), and the [experiment log](docs/experiment-log.md) preserves both attempts.
 
-PaySim is synthetic and unusually separable. High test PR-AUC does not establish a useful live fraud policy. Validation has relatively few fraud cases, and graph lift changes sign across the two cohorts. The supported conclusion is **no demonstrated graph lift**.
+PaySim is synthetic and unusually separable. High test AP does not establish a useful live fraud policy. Validation has relatively few fraud cases, and graph lift changes sign across the two cohorts. The supported conclusion is **no demonstrated graph lift**.
 
 ## Why the graph adds nothing here
 

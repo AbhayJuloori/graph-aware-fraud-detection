@@ -74,7 +74,7 @@ with st.sidebar:
         "**Score** sends one transfer through the registered champion and shows its "
         "top three reasons (TreeSHAP, log odds).\n\n"
         "**Evidence** shows why the simpler model won: graph features never cleared "
-        "the +0.01 PR-AUC promotion gate."
+        "the +0.01 average precision (AP) promotion gate."
     )
     st.divider()
     st.caption("Commands: `fraud-lab train` · `fraud-lab monitor` · `fraud-lab report`")
@@ -222,14 +222,14 @@ with evidence_tab:
                   "xgboost_graph": "XGBoost + graph"}
         rows = [{
             "model": labels[name],
-            "validation PR-AUC": m["validation"]["pr_auc"], "test PR-AUC": m["test"]["pr_auc"],
+            "validation AP": m["validation"]["pr_auc"], "test AP": m["test"]["pr_auc"],
             "test recall @ val 1% FPR": m["test"]["recall_at_validation_1pct_fpr"],
             "test precision": m["test"]["tp"] / max(1, m["test"]["tp"] + m["test"]["fp"]),
             "champion": "★" if name == summary["champion"] else "",
         } for name, m in summary["models"].items()]
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True,
                      column_config={c: st.column_config.NumberColumn(format="%.4f") for c in
-                                    ("validation PR-AUC", "test PR-AUC", "test recall @ val 1% FPR",
+                                    ("validation AP", "test AP", "test recall @ val 1% FPR",
                                      "test precision")})
         left, right = st.columns(2)
         with left:
@@ -239,7 +239,7 @@ with evidence_tab:
                 var_name="window", value_name="lift")
             bars = alt.Chart(cohorts).mark_bar().encode(
                 x=alt.X("id:N", title=None), xOffset="window:N",
-                y=alt.Y("lift:Q", title="Graph PR-AUC lift"),
+                y=alt.Y("lift:Q", title="Graph AP lift"),
                 color=alt.Color("window:N", scale=alt.Scale(range=[CORAL, LIME]),
                                 legend=alt.Legend(orient="top", title=None)),
             )
